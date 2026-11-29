@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  NasAtualizacao - atualizacao automatica do Nascomercio (lado do sistema).
+  Chamada pelo nascomercio.exe na abertura (ApplicationEvents.vb):
+    - VerificadorAtualizacao: consulta o versao.xml no S3, confere a assinatura,
+      baixa o pacote e entrega para o NasAtualizador.exe;
+    - ExecutorScriptsBD: roda os scripts .sql embutidos abaixo que ainda nao
+      rodaram no banco da loja (tabela atualizacao_scripts).
+  Mesmo estilo do NasLibackup: .NET Framework 4.7.2, x86.
+
+  SCRIPTS DO BANCO: cada script novo da pasta scripts\new script que deve ir
+  junto com a atualizacao entra aqui como EmbeddedResource, com LogicalName
+  "ScriptsBD.<nome do arquivo>". O script precisa poder rodar mais de uma vez
+  (CREATE TABLE IF NOT EXISTS, DROP PROCEDURE IF EXISTS, nc_add_coluna...).
+-->
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{ED0C8C11-8A89-416B-A667-7AE25729FF97}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>NasAtualizacao</RootNamespace>
+    <AssemblyName>NasAtualizacao</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <LangVersion>7.3</LangVersion>
+    <OutputPath>bin\Debug\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <PlatformTarget>x86</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <OutputPath>bin\Debug\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PlatformTarget>x86</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <DefineConstants>TRACE</DefineConstants>
+    <OutputPath>bin\Release\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Mesmo MySql.Data que o nascomercio usa -->
+    <Reference Include="MySql.Data, Version=5.1.7.0, Culture=neutral, PublicKeyToken=c5687fc88969c44d, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\componentes\MySql.Data.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Assinatura.cs" />
+    <Compile Include="ChavePublica.cs" />
+    <Compile Include="DivisorScriptSql.cs" />
+    <Compile Include="ExecutorScriptsBD.cs" />
+    <Compile Include="LogAtualizacao.cs" />
+    <Compile Include="Manifesto.cs" />
+    <Compile Include="Protecao.cs" />
+    <Compile Include="VerificadorAtualizacao.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Scripts do banco que vao junto com a atualizacao (ordem = numero do nome) -->
+    <EmbeddedResource Include="..\scripts\new script\43 - backup_nuvem.sql">
+      <Link>ScriptsBD\43 - backup_nuvem.sql</Link>
+      <LogicalName>ScriptsBD.43 - backup_nuvem.sql</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\scripts\new script\44 - nfce_historico_emissao.sql">
+      <Link>ScriptsBD\44 - nfce_historico_emissao.sql</Link>
+      <LogicalName>ScriptsBD.44 - nfce_historico_emissao.sql</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\scripts\new script\45 - charset_tabelas_temporarias.sql">
+      <Link>ScriptsBD\45 - charset_tabelas_temporarias.sql</Link>
+      <LogicalName>ScriptsBD.45 - charset_tabelas_temporarias.sql</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

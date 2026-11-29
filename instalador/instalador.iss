@@ -49,6 +49,8 @@ Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\Microsoft.ReportVi
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\MySql.Data.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\nascomercio.exe"; DestDir: "{app}"; Flags: ignoreversion; AfterInstall: SetPermissions
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\NasLibackup.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\NasAtualizacao.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\NasAtualizador.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\ncComum.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\ncDados.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\ncEfd.dll"; DestDir: "{app}"; Flags: ignoreversion
@@ -128,6 +130,10 @@ procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
   begin
+    // Atualizacao automatica: o usuario comum precisa poder gravar na pasta do
+    // sistema. *S-1-5-32-545 = grupo "Usuarios"/"Users" em qualquer idioma do Windows.
+    if not SetFilePermissions(ExpandConstant('{app}'), '*S-1-5-32-545', '(OI)(CI)M') then
+      Log('Nao foi possivel liberar gravacao na pasta ' + ExpandConstant('{app}'));
     InstallMySQL();
     Log('Instalação concluída. Permissões aplicadas.');
   end;

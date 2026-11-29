@@ -1680,6 +1680,17 @@
       <Project>{408f1cdf-ebbf-4a05-86de-ad4a92b8bf20}</Project>
       <Name>NasLibackup</Name>
     </ProjectReference>
+    <!-- Atualizacao automatica: NasAtualizacao.dll (verificacao + scripts do banco,
+         chamada no ApplicationEvents.vb) e NasAtualizador.exe (troca os arquivos;
+         referenciado so para ir junto para a pasta bin). -->
+    <ProjectReference Include="..\NasAtualizacao\NasAtualizacao.csproj">
+      <Project>{ed0c8c11-8a89-416b-a667-7ae25729ff97}</Project>
+      <Name>NasAtualizacao</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\NasAtualizador\NasAtualizador.csproj">
+      <Project>{9e7ca7a0-1d30-41da-b158-0108e3dc3abd}</Project>
+      <Name>NasAtualizador</Name>
+    </ProjectReference>
     <ProjectReference Include="..\LibNF65\LibNF65.csproj">
       <Project>{b1234567-89ab-4cde-f012-3456789abcde}</Project>
       <Name>LibNF65</Name>

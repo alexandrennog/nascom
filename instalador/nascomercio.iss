@@ -67,6 +67,8 @@ begin
   if CurStep = ssPostInstall then
   begin
     // Exemplo: conceder permissões totais à pasta de instalação para evitar problemas com arquivos de config/logs
-    Exec('icacls', '"' + ExpandConstant('{app}') + '" /grant Users:(OI)(CI)F /T', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    // *S-1-5-32-545 = grupo "Usuarios"/"Users" em qualquer idioma do Windows (o nome
+    // "Users" nao existe no Windows em portugues). Necessario para a atualizacao automatica.
+    Exec('icacls', '"' + ExpandConstant('{app}') + '" /grant *S-1-5-32-545:(OI)(CI)M /T', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   end;
 end;

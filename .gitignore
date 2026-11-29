@@ -159,3 +159,10 @@ $RECYCLE.BIN/
 
 # Chaves secretas do backup (AWS) - nunca no Git
 backup.segredos.config
+
+# Atualizacao automatica - chave privada e credenciais do publicador: nunca no Git
+chave_privada.xml
+nascom-chaves/
+publicador.segredos.config
+# Pacotes gerados pelo NasPublicador
+publicacao/
