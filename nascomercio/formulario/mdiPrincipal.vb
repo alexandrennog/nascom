@@ -260,20 +260,9 @@ ew script# - backup_nuvem.sql"" no MySQL desta loja.")
         End If
     End Sub
 
-    ' Mesma connection string que o sistema usa (app.config, "nascomercio"),
-    ' com a senha descriptografada do mesmo jeito que o cAcessoBD faz.
+    ' Mesma connection string que o sistema usa (fonte unica: ConexaoBanco.vb).
     Private Function MontarConexaoBackup() As String
-        Dim conexao As String = ConfigurationManager.ConnectionStrings("nascomercio").ConnectionString
-        Dim builder As New System.Data.Common.DbConnectionStringBuilder()
-        builder.ConnectionString = conexao
-
-        If builder.ContainsKey("Password") Then
-            Dim cripto As New ncComum.criptografia()
-            Dim senhaCripto As String = builder("Password").ToString()
-            builder("Password") = Split(cripto.Descriptografar(senhaCripto), vbNullChar)(0)
-        End If
-
-        Return builder.ConnectionString
+        Return ConexaoBanco.ConnectionString()
     End Function
 
     Private Function CarregarUsuario() As Boolean

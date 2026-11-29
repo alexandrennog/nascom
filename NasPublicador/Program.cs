@@ -65,9 +65,10 @@ namespace NasPublicador
             Console.WriteLine("NasPublicador - publica versoes do Nascomercio para a atualizacao automatica");
             Console.WriteLine();
             Console.WriteLine("  gerar-chaves [--pasta <dir>] [--fonte <caminho do ChavePublica.cs>]");
-            Console.WriteLine("      Cria o par de chaves (uma vez so). Padrao: %USERPROFILE%\\nascom-chaves");
+            Console.WriteLine("      Cria o par de chaves (uma vez so). Padrao: pasta nascom\\segredos");
             Console.WriteLine();
-            Console.WriteLine("  publicar --origem <pasta bin\\Release do nascomercio> --chave <chave_privada.xml>");
+            Console.WriteLine("  publicar [--origem <pasta bin\\Debug do nascomercio>] [--chave <chave_privada.xml>]");
+            Console.WriteLine("      Sem --origem usa nascom\\nascomercio\\bin\\Debug; sem --chave usa nascom\\segredos\\chave_privada.xml");
             Console.WriteLine("           [--canal producao|teste] [--obrigatoria] [--versao-minima X.X.X.X]");
             Console.WriteLine("           [--notas \"o que mudou\"] [--saida <pasta>] [--sem-envio] [--forcar]");
             Console.WriteLine("      Gera o pacote .zip + versao.xml assinado e envia para o S3");
@@ -81,7 +82,7 @@ namespace NasPublicador
 
         private static int GerarChaves(Argumentos a)
         {
-            string pasta = a.Valor("--pasta") ??
+            string pasta = a.Valor("--pasta") ?? PastaSegredos() ??
                            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "nascom-chaves");
             Directory.CreateDirectory(pasta);
 
@@ -138,8 +139,10 @@ namespace NasPublicador
 
         private static int Publicar(Argumentos a)
         {
-            string origem = Obrigatorio(a, "--origem");
-            string arqChave = Obrigatorio(a, "--chave");
+            string origem = a.Valor("--origem") ?? OrigemPadrao();
+            string arqChave = a.Valor("--chave") ?? ChavePrivadaPadrao();
+            Info("Origem: " + origem);
+            Info("Chave:  " + arqChave);
             string canal = (a.Valor("--canal") ?? VerificadorAtualizacao.CanalPadrao).ToLowerInvariant();
             bool semEnvio = a.Tem("--sem-envio");
             bool forcar = a.Tem("--forcar");
@@ -531,6 +534,69 @@ namespace NasPublicador
             FieldInfo f = t.GetField("Xml", BindingFlags.Public | BindingFlags.Static);
             object valor = f == null ? null : f.GetRawConstantValue();
             return valor as string;
+        }
+
+        // ---------------------------------------------------------------- segredos
+
+        /// <summary>
+        /// Pasta nascom\segredos (fora do Git): sobe a partir da pasta do NasPublicador.exe
+        /// (nascom\NasPublicador\bin\Debug) ate achar uma pasta "segredos". Null se nao achar.
+        /// </summary>
+        private static string PastaSegredos()
+        {
+            string configurada = ConfigurationManager.AppSettings["PublicadorPastaSegredos"];
+            if (!string.IsNullOrWhiteSpace(configurada) && Directory.Exists(configurada.Trim()))
+            {
+                return Path.GetFullPath(configurada.Trim());
+            }
+
+            var dir = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
+            for (int i = 0; i < 6 && dir != null; i++, dir = dir.Parent)
+            {
+                string candidata = Path.Combine(dir.FullName, "segredos");
+                if (Directory.Exists(candidata))
+                {
+                    return candidata;
+                }
+            }
+
+            return null;
+        }
+
+        private static string ChavePrivadaPadrao()
+        {
+            string segredos = PastaSegredos();
+            if (segredos != null && File.Exists(Path.Combine(segredos, "chave_privada.xml")))
+            {
+                return Path.Combine(segredos, "chave_privada.xml");
+            }
+
+            // lugar antigo (antes da pasta segredos)
+            string antiga = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "nascom-chaves", "chave_privada.xml");
+            if (File.Exists(antiga))
+            {
+                return antiga;
+            }
+
+            throw new FileNotFoundException(
+                "Nao achei a chave_privada.xml. Coloque ela em nascom\\segredos\\chave_privada.xml " +
+                "(peca ao responsavel) ou informe --chave <caminho>.");
+        }
+
+        private static string OrigemPadrao()
+        {
+            string segredos = PastaSegredos();
+            if (segredos != null)
+            {
+                string origem = Path.Combine(Path.GetDirectoryName(segredos), "nascomercio", "bin", "Debug");
+                if (Directory.Exists(origem))
+                {
+                    return origem;
+                }
+            }
+
+            throw new DirectoryNotFoundException(
+                "Nao achei nascom\\nascomercio\\bin\\Debug. Compile a solucao ou informe --origem <pasta>.");
         }
 
         private static string Obrigatorio(Argumentos a, string nome)

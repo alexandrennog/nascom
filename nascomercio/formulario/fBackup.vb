@@ -18,9 +18,9 @@ Public Class fBackup
         Dim aplicativo As String = String.Empty
 
 
-        usuario = System.Configuration.ConfigurationManager.AppSettings("BD_USUARIO")
-        senha = decriptaPass(System.Configuration.ConfigurationManager.AppSettings("BD_SENHA"))
-        banco = System.Configuration.ConfigurationManager.AppSettings("BD_NOMEBANCO")
+        usuario = ConexaoBanco.Usuario()  ' fonte unica: conexao "nascomercio" (ConexaoBanco.vb)
+        senha = ConexaoBanco.Senha()
+        banco = ConexaoBanco.NomeBanco()
     aplicativo = System.Configuration.ConfigurationManager.AppSettings("BD_APLICATIVO")
         If txtBanco.Text.Trim.Equals("") Then
             destino = Environment.CurrentDirectory & "\backup\nascomercio_" &
@@ -77,9 +77,9 @@ Public Class fBackup
     Dim aplicativo As String = String.Empty
 
     If MessageBox.Show("Este comando irá substituir o banco de dados. Deseja continuar?", "Nascomercio", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = Windows.Forms.DialogResult.Yes Then
-      usuario = System.Configuration.ConfigurationManager.AppSettings("BD_USUARIO")
-            senha = decriptaPass(System.Configuration.ConfigurationManager.AppSettings("BD_SENHA"))
-            banco = System.Configuration.ConfigurationManager.AppSettings("BD_NOMEBANCO")
+      usuario = ConexaoBanco.Usuario()  ' fonte unica: conexao "nascomercio" (ConexaoBanco.vb)
+            senha = ConexaoBanco.Senha()
+            banco = ConexaoBanco.NomeBanco()
       aplicativo = System.Configuration.ConfigurationManager.AppSettings("BD_APLICATIVO")
       origem = txtBanco.Text
 
@@ -91,7 +91,7 @@ Public Class fBackup
   End Sub
 
   Private Sub Form1_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
-    lblNomeBanco.Text = System.Configuration.ConfigurationManager.AppSettings("BD_NOMEBANCO")
+    lblNomeBanco.Text = ConexaoBanco.NomeBanco()
         AtualizarStatusBackupNuvem()
   End Sub
 

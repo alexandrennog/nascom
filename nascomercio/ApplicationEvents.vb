@@ -62,21 +62,9 @@ Namespace My
                 NasAtualizacao.VerificadorAtualizacao.VersaoDoSistema().ToString())
         End Sub
 
-        ' Mesma connection string do sistema (app.config, "nascomercio"), com a senha
-        ' descriptografada do mesmo jeito do cAcessoBD (igual ao MontarConexaoBackup do
-        ' mdiPrincipal -- aqui a tela principal ainda nao existe).
+        ' Mesma connection string do sistema (fonte unica: ConexaoBanco.vb).
         Private Function MontarConexaoScripts() As String
-            Dim conexao As String = ConfigurationManager.ConnectionStrings("nascomercio").ConnectionString
-            Dim builder As New System.Data.Common.DbConnectionStringBuilder()
-            builder.ConnectionString = conexao
-
-            If builder.ContainsKey("Password") Then
-                Dim cripto As New ncComum.criptografia()
-                Dim senhaCripto As String = builder("Password").ToString()
-                builder("Password") = Split(cripto.Descriptografar(senhaCripto), vbNullChar)(0)
-            End If
-
-            Return builder.ConnectionString
+            Return ConexaoBanco.ConnectionString()
         End Function
 
     End Class

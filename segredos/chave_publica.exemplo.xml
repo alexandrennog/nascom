@@ -1,0 +1,15 @@
+<!--
+  MODELO (vai para o Git). NAO e uma chave de verdade.
+
+  A chave_publica.xml de verdade:
+    - fica NESTA pasta (nascom\segredos\chave_publica.xml), so como referencia;
+    - e o mesmo texto que esta dentro de NasAtualizacao\ChavePublica.cs (constante Xml),
+      que e o que as lojas usam para conferir a assinatura das atualizacoes;
+    - nao e segredo, mas so serve junto com a chave_privada.xml correspondente.
+
+  Formato (gerado pelo NasPublicador gerar-chaves, RSA 3072):
+-->
+<RSAKeyValue>
+  <Modulus>...base64...</Modulus>
+  <Exponent>AQAB</Exponent>
+</RSAKeyValue>

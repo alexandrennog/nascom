@@ -193,7 +193,7 @@ namespace NasLibackup
             if (string.IsNullOrWhiteSpace(cfg.Bucket))
                 throw new InvalidOperationException("Configuração incompleta: a chave bucketName está vazia no app.config.");
             if (string.IsNullOrWhiteSpace(cfg.AwsAccessKeyId) || string.IsNullOrWhiteSpace(cfg.AwsSecretAccessKey))
-                throw new InvalidOperationException("Configuração incompleta: as chaves BackupAwsAccessKeyId / BackupAwsSecretAccessKey estão vazias no app.config.");
+                throw new InvalidOperationException("Configuração incompleta: as chaves BackupAwsAccessKeyId / BackupAwsSecretAccessKey estão vazias (ficam no backup.segredos.config, ao lado do nascomercio.exe).");
         }
 
         // Compacta arquivo -> arquivo (sem carregar o banco na memoria) e confere

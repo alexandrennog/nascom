@@ -208,6 +208,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ApplicationEvents.vb" />
+    <Compile Include="ConexaoBanco.vb" />
     <Compile Include="formulario\fCategoriaFiltro.Designer.vb">
       <DependentUpon>fCategoriaFiltro.vb</DependentUpon>
     </Compile>
@@ -1589,8 +1590,13 @@
     <None Include="ClassDiagram1.cd" />
     <None Include="nascomercio_TemporaryKey.pfx" />
     <None Include="packages.config" />
-    <None Include="backup.segredos.exemplo.config" />
-    <None Include="backup.segredos.config" Condition="Exists('backup.segredos.config')">
+    <!-- Segredos centralizados na pasta nascom\segredos (so os .exemplo vao para o Git).
+         So o backup.segredos.config vai para o bin (e para as lojas); o do publicador NUNCA. -->
+    <None Include="..\segredos\backup.segredos.exemplo.config">
+      <Link>segredos\backup.segredos.exemplo.config</Link>
+    </None>
+    <None Include="..\segredos\backup.segredos.config" Condition="Exists('..\segredos\backup.segredos.config')">
+      <Link>backup.segredos.config</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="Resources\usuarios.png" />

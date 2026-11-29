@@ -140,15 +140,21 @@ Sistema aberto na versao 2.3.3.0 depois da atualizacao.
 
 ## 1. Preparar a sua máquina (uma vez só)
 
-### 1.1 Pegar os dois arquivos secretos
+### 1.1 Pegar os arquivos secretos
 
-Peça ao responsável (hoje, o Iago) os dois arquivos abaixo. **Eles não estão no Git, de
-propósito.**
+Todos os segredos do projeto ficam numa pasta só: **`nascom\segredos\`**. A pasta e os modelos
+`*.exemplo.config` estão no Git; os arquivos de verdade não estão, de propósito. Os detalhes
+estão em `segredos\LEIAME.md`.
 
-| Arquivo | Onde colocar | O que é |
-|---|---|---|
-| `chave_privada.xml` | `C:\Users\<seu usuário>\nascom-chaves\chave_privada.xml` | Chave que assina as versões. Sem ela as lojas recusam a atualização. |
-| `publicador.segredos.config` | `nascom\NasPublicador\publicador.segredos.config` | Chaves da AWS do usuário `nascom-publicador`. |
+Peça ao responsável (hoje, o Iago) os arquivos abaixo e coloque os dois em `nascom\segredos\`:
+
+| Arquivo | O que é |
+|---|---|
+| `chave_privada.xml` | Chave que assina as versões. Sem ela as lojas recusam a atualização. |
+| `publicador.segredos.config` | Chaves da AWS do usuário `nascom-publicador`. |
+
+O publicador acha os dois sozinho nessa pasta. Por isso os comandos não precisam de `--chave`
+nem de `--origem`.
 
 Regras:
 
@@ -162,8 +168,9 @@ Regras:
 1. Abra `nascomercio.sln` no Visual Studio.
 2. Deixe em **Debug**. Não use Release: o ClickOnce do projeto falha.
 3. Use **Compilar → Recompilar Solução**.
-4. Confira se existe `nascom\NasPublicador\bin\Debug\publicador.segredos.config`. Ele é copiado
-   na compilação. Se não estiver lá, copie à mão.
+4. Confira se existe `nascom\NasPublicador\bin\Debug\publicador.segredos.config`. A compilação
+   copia esse arquivo de `nascom\segredos\`. Se não estiver lá, confira se ele está em
+   `segredos\` e recompile.
 
 ### 1.3 Testar se a sua máquina consegue publicar
 
@@ -211,7 +218,7 @@ A versão nova precisa ser **maior** que a última publicada.
 ```
 cd /c/Users/<seu usuário>/Desktop/Projetos/nascom/NasPublicador/bin/Debug
 
-./NasPublicador.exe publicar --origem "C:/Users/<seu usuário>/Desktop/Projetos/nascom/nascomercio/bin/Debug" --chave "C:/Users/<seu usuário>/nascom-chaves/chave_privada.xml" --canal teste --notas "O que mudou nesta versão" --sem-envio
+./NasPublicador.exe publicar --canal teste --notas "O que mudou nesta versão" --sem-envio
 ```
 Confira na saída:
 - `Versao do nascomercio.exe:` mostra a **versão nova**. Se mostrar a antiga, você não salvou ou
@@ -254,6 +261,8 @@ Pronto: cada loja atualiza na próxima vez que abrir o sistema.
 | `--obrigatoria` | O cliente não pode adiar a atualização. Use para correções graves (NFC-e etc.). |
 | `--versao-minima 2.3.3.0` | Obrigatória só para quem está abaixo dessa versão. |
 | `--sem-envio` | Só gera o pacote em `publicacao\<canal>`, sem enviar. |
+| `--origem <pasta>` | Outra pasta de origem. Padrão: `nascom\nascomercio\bin\Debug`. |
+| `--chave <arquivo>` | Outra chave privada. Padrão: `nascom\segredos\chave_privada.xml`. |
 
 > **Não existe voltar versão.** Se publicar com defeito, corrija e publique uma versão **maior**.
 
@@ -276,7 +285,7 @@ trocando só o canal para **`producao`**.
 ```
 cd /c/Users/<seu usuário>/Desktop/Projetos/nascom/NasPublicador/bin/Debug
 
-./NasPublicador.exe publicar --origem "C:/Users/<seu usuário>/Desktop/Projetos/nascom/nascomercio/bin/Debug" --chave "C:/Users/<seu usuário>/nascom-chaves/chave_privada.xml" --canal producao --notas "O que mudou nesta versão"
+./NasPublicador.exe publicar --canal producao --notas "O que mudou nesta versão"
 
 ./NasPublicador.exe conferir --canal producao
 ```
@@ -284,7 +293,7 @@ cd /c/Users/<seu usuário>/Desktop/Projetos/nascom/NasPublicador/bin/Debug
 **cmd:**
 ```
 cd C:\Users\<seu usuário>\Desktop\Projetos\nascom\NasPublicador\bin\Debug
-NasPublicador.exe publicar --origem C:\Users\<seu usuário>\Desktop\Projetos\nascom\nascomercio\bin\Debug --chave C:\Users\<seu usuário>\nascom-chaves\chave_privada.xml --canal producao --notas "O que mudou nesta versão"
+NasPublicador.exe publicar --canal producao --notas "O que mudou nesta versão"
 NasPublicador.exe conferir --canal producao
 ```
 
@@ -357,7 +366,7 @@ Na loja, os scripts rodam sozinhos ao abrir, em ordem. O controle fica na tabela
 No Git Bash os caminhos usam `/` e o executável é chamado com `./`. No **cmd** é assim:
 ```
 cd C:\Users\<seu usuário>\Desktop\Projetos\nascom\NasPublicador\bin\Debug
-NasPublicador.exe publicar --origem C:\Users\<seu usuário>\Desktop\Projetos\nascom\nascomercio\bin\Debug --chave C:\Users\<seu usuário>\nascom-chaves\chave_privada.xml --canal teste --notas "O que mudou"
+NasPublicador.exe publicar --canal teste --notas "O que mudou"
 NasPublicador.exe conferir --canal producao
 ```
 
@@ -371,8 +380,9 @@ NasPublicador.exe conferir --canal producao
 | *"nao e maior que a publicada"* | Aumente a versão no `AssemblyInfo.vb` e recompile. |
 | *"chave privada ... NAO corresponde"* | Você está usando a `chave_privada.xml` errada. Peça a oficial. |
 | *"SEM chave publica"* | O `NasAtualizacao\ChavePublica.cs` foi apagado ou alterado. Restaure pelo Git. |
-| *"Nao achei nascomercio.exe"* | O caminho do `--origem` está errado, ou a solução não foi compilada. |
-| Erro de acesso negado ou credencial na AWS | Falta o `publicador.segredos.config` no `bin\Debug`, ou as chaves estão erradas. |
+| *"Nao achei nascomercio.exe"* ou *"Nao achei nascom\nascomercio\bin\Debug"* | A solução não foi compilada em Debug. Compile, ou informe a pasta com `--origem <pasta>`. |
+| *"Nao achei a chave_privada.xml"* | Falta a `chave_privada.xml` em `nascom\segredos\`. Peça ao responsável. |
+| Erro de acesso negado ou credencial na AWS | Falta o `publicador.segredos.config` em `nascom\segredos\` (e recompilar), ou as chaves estão erradas. |
 | `cd C:\...` deu *"No such file or directory"* | No Git Bash use `/c/Users/...`. Ou use o cmd (seção 4). |
 | *"NasPublicador.exe: command not found"* | No Git Bash é `./NasPublicador.exe`. |
 | A loja de teste mostra *"Tempo de uso expirado"* | É a licença do banco de teste, não a atualização. **Só no banco de teste**: `UPDATE parametros SET valor='' WHERE descricao LIKE 'Chave de Valida%';` e entre de novo. O sistema gera uma chave de 90 dias. |

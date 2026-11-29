@@ -74,6 +74,8 @@ Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\Unimake.Unidanfe.d
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\Unimake.Utils.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\fundo.jpg"; DestDir: "{app}"; Flags: ignoreversion
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\nascomercio.exe.config"; DestDir: "{app}"; Flags: ignoreversion
+; Chaves AWS do backup (vem de nascom\segredos via compilacao). Nao sobrescreve a da loja.
+Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\backup.segredos.config"; DestDir: "{app}"; Flags: onlyifdoesntexist skipifsourcedoesntexist
 
 ; MySQL — copiado para pasta temporária e apagado após instalação
 Source: "C:\Instalador\mysql-5.5.41-win32.msi"; DestDir: "{tmp}"; Flags: ignoreversion deleteafterinstall

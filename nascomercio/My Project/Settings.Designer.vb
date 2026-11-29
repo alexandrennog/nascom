@@ -57,7 +57,7 @@ Namespace My
         <Global.System.Configuration.ApplicationScopedSettingAttribute(),  _
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),  _
          Global.System.Configuration.SpecialSettingAttribute(Global.System.Configuration.SpecialSetting.ConnectionString),  _
-         Global.System.Configuration.DefaultSettingValueAttribute("server=localhost; port=3306; database=nascomercio; user id=root; password=; pooli"& _ 
+         Global.System.Configuration.DefaultSettingValueAttribute("server=localhost; port=3306; database=nascomercio; user id=root; pooli"& _ 
             "ng=false")>  _
         Public ReadOnly Property nascomercioConnectionString() As String
             Get

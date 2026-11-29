@@ -1,0 +1,21 @@
+<!--
+  MODELO (vai para o Git). NAO e uma chave de verdade.
+
+  A chave_privada.xml de verdade:
+    - fica NESTA pasta (nascom\segredos\chave_privada.xml), fora do Git;
+    - assina cada versao publicada pelo NasPublicador;
+    - e unica: peca ao responsavel (hoje, o Iago). NUNCA gere outra com "gerar-chaves",
+      senao todas as lojas param de aceitar atualizacoes.
+
+  Formato (gerado pelo NasPublicador gerar-chaves, RSA 3072):
+-->
+<RSAKeyValue>
+  <Modulus>...base64...</Modulus>
+  <Exponent>AQAB</Exponent>
+  <P>...base64...</P>
+  <Q>...base64...</Q>
+  <DP>...base64...</DP>
+  <DQ>...base64...</DQ>
+  <InverseQ>...base64...</InverseQ>
+  <D>...base64...</D>
+</RSAKeyValue>

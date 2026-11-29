@@ -157,12 +157,14 @@ $RECYCLE.BIN/
 /.vs/nascomercio/v15/Server/sqlite3
 /.vs/nascomercio
 
-# Chaves secretas do backup (AWS) - nunca no Git
+# Segredos: pasta segredos/ na raiz. Vao para o Git SO o LEIAME e os modelos *.exemplo.*
+segredos/*
+!segredos/LEIAME.md
+!segredos/*.exemplo.*
+# Por garantia, em qualquer outra pasta tambem
 backup.segredos.config
-
-# Atualizacao automatica - chave privada e credenciais do publicador: nunca no Git
+publicador.segredos.config
 chave_privada.xml
 nascom-chaves/
-publicador.segredos.config
 # Pacotes gerados pelo NasPublicador
 publicacao/
