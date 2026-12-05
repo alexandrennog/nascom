@@ -3,18 +3,20 @@
     /// <summary>
     /// Chave PUBLICA da Nascom usada para conferir a assinatura do versao.xml.
     ///
-    /// COMO PREENCHER (uma vez so):
+    /// COMO PREENCHER (uma vez so -- JA ESTA PREENCHIDA, nao mexa):
     ///   1. Rode:  NasPublicador.exe gerar-chaves
-    ///      (cria chave_privada.xml e chave_publica.xml em %USERPROFILE%\nascom-chaves)
+    ///      (cria chave_privada.xml e chave_publica.xml em nascom\segredos)
     ///   2. Copie o conteudo de chave_publica.xml para a constante abaixo.
-    ///   3. Guarde a chave_privada.xml em lugar seguro (pen drive / cofre de senhas).
-    ///      NUNCA coloque ela no Git, no S3 ou na pasta do sistema.
+    ///   3. Guarde uma copia da chave_privada.xml em lugar seguro (pen drive / cofre de
+    ///      senhas). NUNCA coloque ela no Git, no S3 ou na pasta do sistema.
     ///
     /// Enquanto estiver vazia, a atualizacao automatica fica DESLIGADA (o sistema
     /// nao aceita nenhum pacote sem conseguir conferir a assinatura).
     ///
-    /// Se um dia a chave privada vazar: gere um par novo, troque aqui, e distribua
-    /// essa versao manualmente (as instalacoes antigas nao vao aceitar a nova chave).
+    /// Trocar a chave: as lojas so conhecem a chave publica que esta na dll delas.
+    /// Coloque a NOVA aqui e publique essa versao assinando com a privada ANTIGA
+    /// (--chave <antiga>); depois que as lojas atualizarem, passe a usar a nova.
+    /// Sem a privada antiga, cada loja precisa de instalacao manual.
     /// </summary>
     public static class ChavePublica
     {

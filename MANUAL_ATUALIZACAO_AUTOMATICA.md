@@ -1,9 +1,9 @@
-# Atualização automática: como publicar uma versão
+# Atualização automática: como funciona e como preparar a máquina
 
 Este guia é para o **desenvolvedor** que vai publicar versões novas do Nascomercio a partir da
 própria máquina. A infraestrutura já está pronta e funcionando: bucket na AWS, chaves de
-assinatura e o atualizador dentro do sistema. Você só precisa preparar a sua máquina uma vez e
-depois seguir o passo a passo de cada versão.
+assinatura e o atualizador dentro do sistema. Aqui você entende como tudo funciona e prepara a
+sua máquina uma vez. O passo a passo de cada publicação está em **`PUBLICAR_VERSAO.md`**.
 
 ---
 
@@ -90,7 +90,7 @@ Tudo isto roda **antes da tela de login**, no `ApplicationEvents.vb`:
 
 ### Scripts do banco
 
-Depois de abrir, o sistema roda os scripts `.sql` que vieram **dentro** da versão
+Na abertura, ainda antes do login, o sistema roda os scripts `.sql` que vieram **dentro** da versão
 (`NasAtualizacao.csproj`, bloco `ScriptsBD`) e que ainda não rodaram naquela loja:
 
 - o controle fica na tabela `atualizacao_scripts`, com uma linha por script;
@@ -106,6 +106,19 @@ Depois de abrir, o sistema roda os scripts `.sql` que vieram **dentro** da vers�
 - **Os arquivos da loja nunca são trocados.** A configuração, as notas, o certificado e os
   backups ficam como estão.
 - **Só instala o que a Nascom assinou.**
+
+### Limites (o que a atualização NÃO faz)
+
+- **Não troca o `nascomercio.exe.config` da loja.** Uma chave nova no `app.config` não chega
+  nas lojas pela atualização. O código novo tem que funcionar **sem** a chave (com um valor
+  padrão). Se a versão precisar mudar o config (por exemplo, um `bindingRedirect` de DLL nova),
+  ela precisa de instalação manual. Publicada mesmo assim, ou a versão nova não abre (e a loja
+  volta sozinha para a anterior), ou dá erro só na tela que usa a DLL.
+- **Não desfaz scripts do banco.** Se a versão nova rodar um script e depois falhar ao abrir,
+  os arquivos voltam para a versão anterior, mas o banco continua alterado. Por isso os scripts
+  só podem **acrescentar** (tabela, coluna, índice), nunca remover ou renomear o que a versão
+  anterior usa.
+- **Não apaga arquivos** que saíram da versão nova; eles só ficam sobrando na pasta.
 
 ### Os canais
 
@@ -179,7 +192,7 @@ Abra o **Git Bash** e rode:
 cd /c/Users/<seu usuário>/Desktop/Projetos/nascom/NasPublicador/bin/Debug
 ./NasPublicador.exe conferir --canal producao
 ```
-Tem que terminar com `[OK] ... Publicacao OK.` Se der erro, veja a seção 5.
+Tem que terminar com `[OK] ... Publicacao OK.` Se der erro, veja a seção 4.
 
 ### 1.4 Montar uma "loja de teste" (uma vez)
 
@@ -198,110 +211,14 @@ Serve para ver a atualização acontecer antes de liberar para as lojas.
 
 ---
 
-## 2. Publicar uma versão nova (toda vez)
+## 2. Publicar uma versão
 
-> Nos comandos, troque `<seu usuário>` pelo seu usuário do Windows.
-
-**1. Aumente a versão.** Em `nascomercio\My Project\AssemblyInfo.vb`, aumente as duas linhas e
-**salve (Ctrl+S)**:
-```vb
-<Assembly: AssemblyVersion("2.3.4.0")>
-<Assembly: AssemblyFileVersion("2.3.4.0")>
-```
-A versão nova precisa ser **maior** que a última publicada.
-
-**2. Script de banco?** Se a versão mexe no banco, siga a seção 3 antes de continuar.
-
-**3. Recompile.** Use **Recompilar Solução**, em Debug.
-
-**4. Gere o pacote sem enviar, para conferir.** No Git Bash:
-```
-cd /c/Users/<seu usuário>/Desktop/Projetos/nascom/NasPublicador/bin/Debug
-
-./NasPublicador.exe publicar --canal teste --notas "O que mudou nesta versão" --sem-envio
-```
-Confira na saída:
-- `Versao do nascomercio.exe:` mostra a **versão nova**. Se mostrar a antiga, você não salvou ou
-  não recompilou.
-- Na lista *"ficaram fora do pacote"* aparecem os `.config`, a pasta `NFs\` e a pasta
-  `arquivos_sped\`.
-
-**5. Publique no canal de teste.** Rode o mesmo comando **sem** o `--sem-envio`. Tem que terminar
-com:
-```
-[OK] Versao X.X.X.X publicada no canal 'teste'.
-```
-
-**6. Teste na loja de teste.** Abra o `nascomercio.exe` da pasta de teste. Tem que acontecer
-isto:
-- *"Existe uma nova versão..."*: clique **Sim**;
-- a barra de download e a janela *"Atualizando o Nascomercio..."*;
-- o sistema abrir sozinho.
-
-O arquivo `atualizacao\atualizacao.log` da pasta de teste tem que terminar com:
-```
-Nova versao abriu e confirmou. Atualizacao concluida.
-```
-
-**7. Publique em produção.** Siga a seção 2.1: é o mesmo comando do passo 5, trocando
-`--canal teste` por `--canal producao`.
-
-**8. Confira.**
-```
-./NasPublicador.exe conferir --canal producao
-```
-
-Pronto: cada loja atualiza na próxima vez que abrir o sistema.
-
-### Opções úteis do `publicar`
-
-| Opção | Para que serve |
-|---|---|
-| `--notas "texto"` | Aparece para o cliente em "O que mudou". Escreva em linguagem de cliente. |
-| `--obrigatoria` | O cliente não pode adiar a atualização. Use para correções graves (NFC-e etc.). |
-| `--versao-minima 2.3.3.0` | Obrigatória só para quem está abaixo dessa versão. |
-| `--sem-envio` | Só gera o pacote em `publicacao\<canal>`, sem enviar. |
-| `--origem <pasta>` | Outra pasta de origem. Padrão: `nascom\nascomercio\bin\Debug`. |
-| `--chave <arquivo>` | Outra chave privada. Padrão: `nascom\segredos\chave_privada.xml`. |
-
-> **Não existe voltar versão.** Se publicar com defeito, corrija e publique uma versão **maior**.
+O passo a passo para publicar (teste e produção) está em **`PUBLICAR_VERSAO.md`**, na raiz do
+repositório.
 
 ---
 
-## 2.1 Passar uma versão de TESTE para PRODUÇÃO
-
-Na AWS **não se muda nada**. O bucket é o mesmo. O que separa teste de produção é só a pasta
-do canal:
-
-```
-nascom-atualizacoes/nascomercio/teste/      ← só a loja de teste e as lojas piloto leem
-nascom-atualizacoes/nascomercio/producao/   ← todas as lojas leem
-```
-
-Depois que a versão funcionou na loja de teste, publique **a mesma versão**, sem recompilar,
-trocando só o canal para **`producao`**.
-
-**Git Bash:**
-```
-cd /c/Users/<seu usuário>/Desktop/Projetos/nascom/NasPublicador/bin/Debug
-
-./NasPublicador.exe publicar --canal producao --notas "O que mudou nesta versão"
-
-./NasPublicador.exe conferir --canal producao
-```
-
-**cmd:**
-```
-cd C:\Users\<seu usuário>\Desktop\Projetos\nascom\NasPublicador\bin\Debug
-NasPublicador.exe publicar --canal producao --notas "O que mudou nesta versão"
-NasPublicador.exe conferir --canal producao
-```
-
-O `conferir` tem que terminar com `[OK] ... Publicacao OK.` A partir daí, as lojas recebem a
-versão na próxima vez que abrirem o sistema.
-
-> ⚠️ Entre o teste e a produção **não recompile e não mude nada**. O `bin\Debug` precisa ser
-> exatamente o que foi testado.
+## 2.1 Canais e lojas
 
 ### Trocar o canal de uma instalação
 
@@ -310,8 +227,8 @@ O canal de cada computador fica no `nascomercio.exe.config` **daquele computador
 
 | Para o computador receber… | Deixe assim |
 |---|---|
-| só as versões de **teste** (loja de teste, lojas piloto) | `<add key="AtualizacaoCanal" value="teste" />` |
-| as versões de **produção** (padrão de todas as lojas) | `<add key="AtualizacaoCanal" value="producao" />`, ou apague a linha |
+| só as versões de **teste** (loja de teste, lojas piloto) — também mostra a faixa "VERSÃO EM TESTE" | `<add key="AtualizacaoCanal" value="teste" />` |
+| as versões de **produção** (loja usando o sistema oficial) | `<add key="AtualizacaoCanal" value="producao" />`, ou apague a linha |
 
 Depois de trocar, feche e abra o sistema. Ele passa a consultar o canal novo na próxima
 abertura.
@@ -323,9 +240,13 @@ têm o código que consulta a AWS. Nelas, a primeira versão com atualização a
 instalada **manualmente**, uma vez só:
 
 1. Instale pelo instalador, ou copie o `bin\Debug` para a pasta do sistema. **Não sobrescreva o
-   `nascomercio.exe.config` da loja.**
+   `nascomercio.exe.config` da loja.** O instalador já respeita isso: numa loja que já tem o
+   config, ele não troca.
 2. Confira se `NasAtualizacao.dll` e `NasAtualizador.exe` ficaram na pasta.
-3. Se o sistema estiver em `C:\Program Files (x86)\Nascomercio`, rode uma vez no **cmd como
+3. **Canal.** O instalador sai com `AtualizacaoCanal=teste`: toda loja nova começa em teste,
+   com a faixa "VERSÃO EM TESTE" na tela. Quando a loja passar a usar o sistema oficial, troque
+   para `producao` no `nascomercio.exe.config` dela (veja "Trocar o canal de uma instalação").
+4. Se o sistema estiver em `C:\Program Files (x86)\Nascomercio`, rode uma vez no **cmd como
    administrador**:
    ```
    icacls "C:\Program Files (x86)\Nascomercio" /grant *S-1-5-32-545:(OI)(CI)M /T
@@ -361,18 +282,7 @@ Na loja, os scripts rodam sozinhos ao abrir, em ordem. O controle fica na tabela
 
 ---
 
-## 4. Comandos no cmd (se não usar Git Bash)
-
-No Git Bash os caminhos usam `/` e o executável é chamado com `./`. No **cmd** é assim:
-```
-cd C:\Users\<seu usuário>\Desktop\Projetos\nascom\NasPublicador\bin\Debug
-NasPublicador.exe publicar --canal teste --notas "O que mudou"
-NasPublicador.exe conferir --canal producao
-```
-
----
-
-## 5. Se der erro
+## 4. Se der erro
 
 | Erro | Solução |
 |---|---|
@@ -383,7 +293,7 @@ NasPublicador.exe conferir --canal producao
 | *"Nao achei nascomercio.exe"* ou *"Nao achei nascom\nascomercio\bin\Debug"* | A solução não foi compilada em Debug. Compile, ou informe a pasta com `--origem <pasta>`. |
 | *"Nao achei a chave_privada.xml"* | Falta a `chave_privada.xml` em `nascom\segredos\`. Peça ao responsável. |
 | Erro de acesso negado ou credencial na AWS | Falta o `publicador.segredos.config` em `nascom\segredos\` (e recompilar), ou as chaves estão erradas. |
-| `cd C:\...` deu *"No such file or directory"* | No Git Bash use `/c/Users/...`. Ou use o cmd (seção 4). |
+| `cd C:\...` deu *"No such file or directory"* | No Git Bash use `/c/Users/...`. Ou use o cmd (veja `PUBLICAR_VERSAO.md`). |
 | *"NasPublicador.exe: command not found"* | No Git Bash é `./NasPublicador.exe`. |
 | A loja de teste mostra *"Tempo de uso expirado"* | É a licença do banco de teste, não a atualização. **Só no banco de teste**: `UPDATE parametros SET valor='' WHERE descricao LIKE 'Chave de Valida%';` e entre de novo. O sistema gera uma chave de 90 dias. |
 | A loja de teste não oferece a versão nova | No `nascomercio.exe.config` da pasta de teste, confira `AtualizacaoCanal=teste`. Veja o `atualizacao\atualizacao.log` da pasta. |

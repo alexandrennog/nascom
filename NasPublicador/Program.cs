@@ -19,13 +19,14 @@ namespace NasPublicador
     /// uma versao nova do Nascomercio para a atualizacao automatica.
     ///
     ///   NasPublicador gerar-chaves
-    ///   NasPublicador publicar --origem ..\nascomercio\bin\Release --chave C:\...\chave_privada.xml
-    ///                          [--canal producao|teste] [--obrigatoria] [--versao-minima 2.3.2.0]
-    ///                          [--notas "texto"] [--sem-envio] [--saida pasta]
+    ///   NasPublicador publicar [--canal producao|teste] [--notas "texto"] [--obrigatoria]
+    ///                          [--versao-minima 2.3.2.0] [--sem-envio] [--saida pasta]
+    ///                          [--origem <bin\Debug do nascomercio>] [--chave <chave_privada.xml>]
+    ///      (sem --origem/--chave usa nascom\nascomercio\bin\Debug e nascom\segredos\chave_privada.xml)
     ///   NasPublicador conferir [--canal producao]
     ///
-    /// Configuracao (bucket, regiao, chaves AWS do PUBLICADOR) no NasPublicador.exe.config
-    /// + publicador.segredos.config (este fica fora do Git).
+    /// Configuracao (bucket, regiao) no NasPublicador.exe.config; chaves AWS do PUBLICADOR
+    /// no publicador.segredos.config (nascom\segredos, fora do Git).
     /// </summary>
     internal static class Program
     {

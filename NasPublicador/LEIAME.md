@@ -3,8 +3,8 @@
 Ferramenta **interna da Nascom** para publicar versões novas do Nascomercio na atualização
 automática. Ela não vai para o cliente.
 
-**O passo a passo completo está no manual, na raiz do repositório:**
-`MANUAL_ATUALIZACAO_AUTOMATICA.md`
+**Passo a passo para publicar:** `PUBLICAR_VERSAO.md`, na raiz do repositório.
+**Como tudo funciona e preparar a máquina:** `MANUAL_ATUALIZACAO_AUTOMATICA.md`.
 
 Resumo do dia a dia (Git Bash, compilado em **Debug**):
 

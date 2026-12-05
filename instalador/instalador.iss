@@ -1,7 +1,7 @@
 [Setup]
 AppId={{8A5F5E3A-9C3D-4B2A-8F1C-2E4D6B8A0F1C}
 AppName=Nascomercio
-AppVersion=2.3.2.0
+AppVersion=2.3.3.0
 AppPublisher=Sua Empresa
 AppPublisherURL=https://www.seusite.com.br
 AppSupportURL=https://www.seusite.com.br/suporte
@@ -65,6 +65,7 @@ Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\System.Numerics.Ve
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\System.Runtime.CompilerServices.Unsafe.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\System.Security.Cryptography.Cng.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\System.Security.Cryptography.Xml.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\System.Threading.Tasks.Extensions.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\System.ValueTuple.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\Unimake.Business.DFe.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\Unimake.Cryptography.dll"; DestDir: "{app}"; Flags: ignoreversion
@@ -73,7 +74,9 @@ Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\Unimake.Security.P
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\Unimake.Unidanfe.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\Unimake.Utils.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\fundo.jpg"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\nascomercio.exe.config"; DestDir: "{app}"; Flags: ignoreversion
+; Config da loja (banco, Cliente, Loja, canal...): so na instalacao NOVA. Instalando por cima
+; de uma loja que ja existe, NAO sobrescreve (senao a loja perde a configuracao).
+Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\nascomercio.exe.config"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsneveruninstall
 ; Chaves AWS do backup (vem de nascom\segredos via compilacao). Nao sobrescreve a da loja.
 Source: "C:\Users\jjail\Projetos\nascom\nascomercio\bin\Debug\backup.segredos.config"; DestDir: "{app}"; Flags: onlyifdoesntexist skipifsourcedoesntexist
 

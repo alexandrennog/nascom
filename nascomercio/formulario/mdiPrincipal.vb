@@ -1395,12 +1395,12 @@ ew script# - backup_nuvem.sql"" no MySQL desta loja.")
 
     ' Controla a faixa "VERSÃO EM TESTE" (abaixo) e o aviso no título da janela, usados
     ' numa instalação piloto para o cliente não confundir com o sistema oficial em uso.
-    ' Por padrão (chave ausente) considera-se TESTE -- assim uma instalação piloto nova
-    ' já nasce com o aviso, sem precisar lembrar de configurar nada. Só para de aparecer
-    ' quando, no lançamento da versão oficial, alguém adicionar explicitamente a chave
-    ' VERSAO_OFICIAL=SIM no app.config dessa instalação.
+    ' Usa a MESMA chave da atualização automática: AtualizacaoCanal=teste no app.config
+    ' (essa instalação recebe as versões de teste e mostra a faixa). Vazio, ausente ou
+    ' "producao" = sistema oficial, sem faixa.
     Private Function EhVersaoTeste() As Boolean
-        Return ConfigurationManager.AppSettings("VERSAO_OFICIAL") <> "SIM"
+        Dim canal As String = ConfigurationManager.AppSettings("AtualizacaoCanal")
+        Return String.Equals(If(canal, "").Trim(), "teste", StringComparison.OrdinalIgnoreCase)
     End Function
 
     Private faixaVersaoTestePanel As Panel
