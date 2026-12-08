@@ -81,6 +81,10 @@
       <Link>ScriptsBD\45 - charset_tabelas_temporarias.sql</Link>
       <LogicalName>ScriptsBD.45 - charset_tabelas_temporarias.sql</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="..\scripts\new script\46 - indices_cadastro_produto.sql">
+      <Link>ScriptsBD\46 - indices_cadastro_produto.sql</Link>
+      <LogicalName>ScriptsBD.46 - indices_cadastro_produto.sql</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
