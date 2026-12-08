@@ -16,6 +16,12 @@ Imports ncComum.nsConstantes
 
 Public Class fProdutoEtiquetaES
 
+    ' O Designer marca "Nao Impresso" (Checked = True) dentro do InitializeComponent, o que
+    ' dispara rdbNaoImpresso_CheckedChanged ANTES do Load preencher as datas: a lista era
+    ' carregada sem filtro de data (todas as entradas nunca impressas, dezenas de milhares
+    ' de linhas) e a tela demorava minutos para abrir. So lista depois do Load.
+    Private telaCarregada As Boolean = False
+
     Private Sub fProdutoEtiquetaES_KeyDown(ByVal sender As Object, ByVal e As System.Windows.Forms.KeyEventArgs) Handles Me.KeyDown
         Select Case e.KeyCode
             Case Keys.Escape
@@ -31,6 +37,8 @@ Public Class fProdutoEtiquetaES
 
             ListarProdutos()
         End If
+
+        telaCarregada = True
     End Sub
 
     Private Function ValidarCampos() As Boolean
@@ -89,18 +97,32 @@ Public Class fProdutoEtiquetaES
             colecao = regras.Listar(dataDe, dataAte, ImprimeTodos)
 
             If Not IsNothing(colecao) Then
-                For Each produto As dProdutoEtiqueta In colecao
-                    linha = dgvProdutos.Rows(dgvProdutos.Rows.Add())
-                    linha.Cells("data").Value = produto.data
-                    linha.Cells("impressao").Value = IIf(produto.impressao Is Nothing, "N", produto.impressao)
-                    linha.Cells("produto_cid").Value = produto.produto_cid
-                    linha.Cells("produtoItem_codigoBarras").Value = produto.produtoItem_codigoBarras
-                    linha.Cells("quantidade").Value = produto.quantidade
-                    linha.Cells("referencia").Value = produto.referencia
-                    linha.Cells("cor").Value = produto.cor
-                    'linha.Cells("usuario_cid").Value = produto.usuario_cid
-                    'linha.Cells("usuario_nomeCompleto").Value = produto.usuario_nomeCompleto
-                Next
+                ' A grade tem AutoSizeColumnsMode = AllCells: com ela ligada, cada valor colocado
+                ' recalcula a largura das colunas olhando TODAS as linhas (fica muito lento com
+                ' milhares de linhas e a tela parece travada). Monta as linhas com o ajuste
+                ' desligado, adiciona tudo de uma vez e liga de novo (calcula uma vez so).
+                Dim modoAjuste As DataGridViewAutoSizeColumnsMode = dgvProdutos.AutoSizeColumnsMode
+                Dim novasLinhas As New List(Of DataGridViewRow)
+                dgvProdutos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None
+                Try
+                    For Each produto As dProdutoEtiqueta In colecao
+                        linha = New DataGridViewRow()
+                        linha.CreateCells(dgvProdutos)
+                        linha.Cells(dgvProdutos.Columns("data").Index).Value = produto.data
+                        linha.Cells(dgvProdutos.Columns("impressao").Index).Value = IIf(produto.impressao Is Nothing, "N", produto.impressao)
+                        linha.Cells(dgvProdutos.Columns("produto_cid").Index).Value = produto.produto_cid
+                        linha.Cells(dgvProdutos.Columns("produtoItem_codigoBarras").Index).Value = produto.produtoItem_codigoBarras
+                        linha.Cells(dgvProdutos.Columns("quantidade").Index).Value = produto.quantidade
+                        linha.Cells(dgvProdutos.Columns("referencia").Index).Value = produto.referencia
+                        linha.Cells(dgvProdutos.Columns("cor").Index).Value = produto.cor
+                        novasLinhas.Add(linha)
+                        'linha.Cells("usuario_cid").Value = produto.usuario_cid
+                        'linha.Cells("usuario_nomeCompleto").Value = produto.usuario_nomeCompleto
+                    Next
+                    dgvProdutos.Rows.AddRange(novasLinhas.ToArray())
+                Finally
+                    dgvProdutos.AutoSizeColumnsMode = modoAjuste
+                End Try
             End If
 
             dgvProdutos.Refresh()
@@ -268,12 +290,17 @@ Public Class fProdutoEtiquetaES
     End Sub
 
     Private Sub rdbNaoImpresso_CheckedChanged(sender As Object, e As EventArgs) Handles rdbNaoImpresso.CheckedChanged
+        ' Ao trocar de opcao os dois radios disparam: lista so uma vez (no que foi marcado).
+        If Not telaCarregada OrElse Not rdbNaoImpresso.Checked Then Exit Sub
+
         If ValidarCampos() = True Then
             ListarProdutos()
         End If
     End Sub
 
     Private Sub rdbTodos_CheckedChanged(sender As Object, e As EventArgs) Handles rdbTodos.CheckedChanged
+        If Not telaCarregada OrElse Not rdbTodos.Checked Then Exit Sub
+
         If ValidarCampos() = True Then
             ListarProdutos()
         End If
